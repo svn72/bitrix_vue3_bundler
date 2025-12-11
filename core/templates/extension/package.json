@@ -1,0 +1,17 @@
+{
+  "name": "@{{VENDOR_NAME}}/{{EXTENSION_NAME}}",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/main.ts",
+  "composite": true,
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development vite --config vite.config.ts build --watch --mode development",
+    "build": "npm run _lint && cross-env NODE_ENV=development vite --config vite.config.ts  build --mode development",
+    "prod": "npm run _lint && cross-env NODE_ENV=production vite --config vite.config.ts  build --mode production",
+    "_lint": "cross-env NODE_ENV=production eslint --config ../eslint.config.js ./src",
+    "fix": "eslint --config ../eslint.config.js ./src --fix"
+  },
+  "dependencies": {
+
+  }
+}

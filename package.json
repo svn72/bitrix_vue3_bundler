@@ -1,0 +1,42 @@
+{
+  "name": "bitrix_vue_builder",
+  "author": "Владимир Степанов (tg: @svn72)",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+  ],
+  "scripts": {
+    "dev": "node ./core/scripts/workspace-runner.js dev",
+    "build": "npm run build --workspaces",
+    "prod": "npm run prod --workspaces",
+    "lint": "npm run _lint --workspaces",
+    "lint:fix": "npm run fix --workspaces",
+    "create:extension": "node ./core/scripts/create-extension.js"
+  },
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "@types/node": "^24.0.3",
+    "@typescript-eslint/eslint-plugin": "^8.34.1",
+    "@typescript-eslint/parser": "^8.34.1",
+    "@vitejs/plugin-vue": "^5.2",
+    "@vue/compiler-sfc": "^3.5",
+    "@vue/eslint-config-typescript": "^14.6.0",
+    "@vue/tsconfig": "^0.7.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "^7",
+    "eslint": "^9.29.0",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-vue": "^10.2.0",
+    "globals": "^16.2.0",
+    "pinia": "2.2.2",
+    "rolldown-vite": "^7.1.2",
+    "terser": "^5.43.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.34.1",
+    "vue": "^3.5",
+    "vue-tsc": "^2.2.4"
+  }
+}
