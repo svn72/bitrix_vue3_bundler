@@ -8,6 +8,16 @@ Bitrix-Framework.
 Разработан как альтернатива [@bitrix/cli](https://github.com/bitrix-tools/cli) для более привычной работы с
 одно-файловыми компонентами Vue.
 
+## Оглавление
+- [Установка](#установка)
+- [Использование](#использование)
+   - [Команды для разработки](#команды-для-разработки)
+- [Примеры использования](#примеры-использования-в-проекте)
+  - [Подключение на странице](#подключение-на-странице)
+  - [Добавление зависимостей](#добавление-зависимостей)
+  - [Примеры работы с изображениями](#примеры-работы-с-изображениями-в-шаблонах-vue-компонентов)
+  - [Пример инициализации поверх существующей верстки](#пример-инициализации-поверх-существующей-верстки)
+
 ## Установка
 
 1. Скопировать файлы репозитория в директорию нового экстеншена `local/js/<vendor_name>` (**в snake_case**). Для сборщика нужно использовать отдельный `vendor_name`, размещение в существующий может привести к неработоспособности служебных скриптов. 
@@ -40,7 +50,7 @@ Bitrix-Framework.
 
 ## Примеры использования в проекте
 
-### Подключение на странице 
+### Подключение на странице
 
 - экстеншен  `vendor.ext`
 - из экстеншена экспортируется `export {Component}`
@@ -192,5 +202,49 @@ import {useCurrencyFormatter} from "@shared/composable/currencyFormatterService"
    ```
    ```css
    /** output css */
-   .some_selector { background-image: url(/local/js/<vendor>/<extension>/dist/image.png)}
+   .some_selector { background-image: url(/local/js/<vendor>/<extension>/dist/image.png) }
    ```
+
+### Пример инициализации поверх существующей верстки
+
+Если есть необходимость объединить несколько вызовов компонентов общим сервисом или связанными данными 
+без использования общего vuex/pinia store, и при этом "пре-рендер" ближайшего общего родительского блока должен быть 
+выполнен бэкэндом (например, требования по СЕО или микроразметке), то можно поступить следующим образом:
+1. В нужном шаблоне инициализировать пустое Vue-приложение на DOM-модели
+2. Объявить локальное использование компонентов
+3. Разметить в верстке необходимые компоненты
+4. При необходимости использования provide/inject добавить функцию инициализации контекста
+
+```ts
+import type { App } from 'vue';
+import {SomeController} from '../SomeController';
+
+export function initSomeAppProvideContext(app: App, ctxProps: any) {
+    const ctx = SomeController(ctxProps)
+    app.provide('someResult', ctx.someResult);
+    return ctx;
+}
+```
+```html
+<!-- Вызов в шаблоне компонента -->
+<div id="app">
+  <!-- pre-rendered html -->
+  <div is="vue:NestedComponent">
+    <!-- pre-rendered component html -->
+  </div>
+  <!-- Если для конкретного вложенного блока пре-рендер не критичен и нет требований по прохождению разметки валидатором -->
+  <another-nested-component :another-property="rootProperties.property"></another-nested-component>
+</div>
+<script>
+  BX.ready(() => {
+    const SomeApp = BX.Vue3.BitrixVue
+        .createApp({}, rootProperties)
+    VendorName.ExtensionName.initSomeAppProvideContext(SomeApp, inputProperties);
+    
+    SomeApp
+      .component('NestedComponent', VendorName.ExtensionName.NestedComponent)
+      .component('AnotherNestedComponent', VendorName.ExtensionName.AnotherNestedComponent)
+      .mount('#app')
+  })
+</script>
+```
